@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System - Dashboard</title>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-book-bookmark logo-icon"></i>
+                <span class="logo-text">LibreKeep</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                <a href="#catalog" class="nav-item"><i class="fa-solid fa-list-ul"></i> Book Catalog</a>
+                <a href="#add-book" class="nav-item" id="nav-add-btn"><i class="fa-solid fa-plus"></i> Add New Book</a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="db-status-container">
+                    <span class="db-status-dot" id="db-status-dot"></span>
+                    <span class="db-status-text" id="db-status-text">Connecting...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-nav">
+                <div class="search-bar-container">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search books by title, author, or ISBN...">
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar"><i class="fa-solid fa-user-shield"></i></div>
+                    <span class="user-name">Librarian Console</span>
+                </div>
+            </header>
+
+            <div class="workspace-body">
+                <!-- Analytics Cards -->
+                <section class="analytics-section">
+                    <div class="analytics-card card-cyan">
+                        <div class="card-icon"><i class="fa-solid fa-book"></i></div>
+                        <div class="card-info">
+                            <span class="card-title">Total Books</span>
+                            <span class="card-value" id="stats-total-books">0</span>
+                        </div>
+                    </div>
+                    <div class="analytics-card card-emerald">
+                        <div class="card-icon"><i class="fa-solid fa-scroll"></i></div>
+                        <div class="card-info">
+                            <span class="card-title">Total Pages</span>
+                            <span class="card-value" id="stats-total-pages">0</span>
+                        </div>
+                    </div>
+                    <div class="analytics-card card-purple">
+                        <div class="card-icon"><i class="fa-solid fa-file-invoice"></i></div>
+                        <div class="card-info">
+                            <span class="card-title">Avg. Book Length</span>
+                            <span class="card-value" id="stats-avg-pages">0 pages</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Book Catalog Section -->
+                <section class="catalog-section" id="catalog">
+                    <div class="section-header">
+                        <h2 class="section-title">Book Collection</h2>
+                        <button class="btn btn-primary" id="header-add-btn">
+                            <i class="fa-solid fa-plus"></i> Add Book
+                        </button>
+                    </div>
+
+                    <!-- Catalog Loading/Error State -->
+                    <div id="catalog-loader" class="state-container">
+                        <div class="spinner"></div>
+                        <p>Loading database records...</p>
+                    </div>
+
+                    <div id="catalog-empty" class="state-container hidden">
+                        <i class="fa-solid fa-folder-open empty-icon"></i>
+                        <h3>Your Library is Empty</h3>
+                        <p>Get started by adding your first book catalog item today.</p>
+                        <button class="btn btn-primary" id="empty-add-btn">Add Book Now</button>
+                    </div>
+
+                    <!-- Grid Layout for Books -->
+                    <div class="books-grid" id="books-grid"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Sliding Sidebar Form Panel (Add Book) -->
+    <div class="slide-panel-backdrop" id="add-panel-backdrop"></div>
+    <div class="slide-panel" id="add-panel">
+        <div class="panel-header">
+            <h3>Add New Book</h3>
+            <button class="btn-close" id="add-panel-close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form class="panel-body" id="add-book-form">
+            <div class="form-group">
+                <label for="add-title"><i class="fa-solid fa-heading"></i> Book Title *</label>
+                <input type="text" id="add-title" required placeholder="e.g. The Pragmatic Programmer">
+            </div>
+            
+            <div class="form-group">
+                <label for="add-author"><i class="fa-solid fa-user-pen"></i> Author Name *</label>
+                <input type="text" id="add-author" required placeholder="e.g. Andrew Hunt">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="add-year"><i class="fa-solid fa-calendar-days"></i> Published Year</label>
+                    <input type="number" id="add-year" min="0" max="9999" placeholder="e.g. 1999">
+                </div>
+                <div class="form-group">
+                    <label for="add-pages"><i class="fa-solid fa-file-lines"></i> Page Count</label>
+                    <input type="number" id="add-pages" min="1" placeholder="e.g. 352">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="add-isbn"><i class="fa-solid fa-barcode"></i> ISBN Number</label>
+                <input type="text" id="add-isbn" placeholder="e.g. 9780135957059">
+            </div>
+
+            <div class="panel-actions">
+                <button type="button" class="btn btn-secondary" id="add-panel-cancel">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Book</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Edit Book Modal Panel -->
+    <div class="modal-backdrop" id="edit-modal-backdrop"></div>
+    <div class="modal" id="edit-modal">
+        <div class="modal-header">
+            <h3>Edit Book Details</h3>
+            <button class="btn-close" id="edit-modal-close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form class="modal-body" id="edit-book-form">
+            <input type="hidden" id="edit-id">
+            
+            <div class="form-group">
+                <label for="edit-title"><i class="fa-solid fa-heading"></i> Book Title *</label>
+                <input type="text" id="edit-title" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="edit-author"><i class="fa-solid fa-user-pen"></i> Author Name *</label>
+                <input type="text" id="edit-author" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit-year"><i class="fa-solid fa-calendar-days"></i> Published Year</label>
+                    <input type="number" id="edit-year" min="0" max="9999">
+                </div>
+                <div class="form-group">
+                    <label for="edit-pages"><i class="fa-solid fa-file-lines"></i> Page Count</label>
+                    <input type="number" id="edit-pages" min="1">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="edit-isbn"><i class="fa-solid fa-barcode"></i> ISBN Number</label>
+                <input type="text" id="edit-isbn">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="edit-modal-cancel">Cancel</button>
+                <button type="submit" class="btn btn-primary">Update Book</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Container for dynamic Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
